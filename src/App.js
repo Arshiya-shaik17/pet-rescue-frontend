@@ -1,25 +1,90 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Register from './pages/Register';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import SubmitRequest from './pages/SubmitRequest';
+import MyRequests from './pages/MyRequests';
+import Search from './pages/Search';
+import AdminDashboard from './pages/AdminDashboard';
+import { getMe } from './services/api';
+
+// Protected Route - only logged in users can access
+const ProtectedRoute = ({ children }) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        return <Navigate to="/login" />;
+    }
+    return children;
+};
+
+// Admin Route - only admin users can access
+const AdminRoute = ({ children }) => {
+    const [isAdmin, setIsAdmin] = useState(null);
+
+    useEffect(() => {
+        const checkAdmin = async () => {
+            try {
+                const response = await getMe();
+                setIsAdmin(response.data.is_staff);
+            } catch (err) {
+                setIsAdmin(false);
+            }
+        };
+        checkAdmin();
+    }, []);
+
+    // still checking
+    if (isAdmin === null) return <p style={{textAlign:'center', marginTop:'40px'}}>Checking permissions...</p>;
+
+    // not admin → redirect to home
+    if (!isAdmin) return <Navigate to="/home" />;
+
+    return children;
+};
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+    return (
+        <Router>
+            <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<Navigate to="/login" />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+
+                {/* Protected Routes */}
+                <Route path="/home" element={
+                    <ProtectedRoute>
+                        <Home />
+                    </ProtectedRoute>
+                } />
+                <Route path="/submit-request" element={
+                    <ProtectedRoute>
+                        <SubmitRequest />
+                    </ProtectedRoute>
+                } />
+                <Route path="/my-requests" element={
+                    <ProtectedRoute>
+                        <MyRequests />
+                    </ProtectedRoute>
+                } />
+                <Route path="/search" element={
+                    <ProtectedRoute>
+                        <Search />
+                    </ProtectedRoute>
+                } />
+
+                {/* Admin Only Route ✅ */}
+                <Route path="/admin" element={
+                    <ProtectedRoute>
+                        <AdminRoute>
+                            <AdminDashboard />
+                        </AdminRoute>
+                    </ProtectedRoute>
+                } />
+            </Routes>
+        </Router>
+    );
 }
 
 export default App;
