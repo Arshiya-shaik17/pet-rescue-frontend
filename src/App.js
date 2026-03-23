@@ -7,9 +7,10 @@ import SubmitRequest from './pages/SubmitRequest';
 import MyRequests from './pages/MyRequests';
 import Search from './pages/Search';
 import AdminDashboard from './pages/AdminDashboard';
+import Notifications from './pages/Notifications';
+import Profile from './pages/Profile';
 import { getMe } from './services/api';
 
-// Protected Route - only logged in users can access
 const ProtectedRoute = ({ children }) => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -18,7 +19,6 @@ const ProtectedRoute = ({ children }) => {
     return children;
 };
 
-// Admin Route - only admin users can access
 const AdminRoute = ({ children }) => {
     const [isAdmin, setIsAdmin] = useState(null);
 
@@ -34,12 +34,8 @@ const AdminRoute = ({ children }) => {
         checkAdmin();
     }, []);
 
-    // still checking
     if (isAdmin === null) return <p style={{textAlign:'center', marginTop:'40px'}}>Checking permissions...</p>;
-
-    // not admin → redirect to home
     if (!isAdmin) return <Navigate to="/home" />;
-
     return children;
 };
 
@@ -54,27 +50,25 @@ function App() {
 
                 {/* Protected Routes */}
                 <Route path="/home" element={
-                    <ProtectedRoute>
-                        <Home />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Home /></ProtectedRoute>
                 } />
                 <Route path="/submit-request" element={
-                    <ProtectedRoute>
-                        <SubmitRequest />
-                    </ProtectedRoute>
+                    <ProtectedRoute><SubmitRequest /></ProtectedRoute>
                 } />
                 <Route path="/my-requests" element={
-                    <ProtectedRoute>
-                        <MyRequests />
-                    </ProtectedRoute>
+                    <ProtectedRoute><MyRequests /></ProtectedRoute>
                 } />
                 <Route path="/search" element={
-                    <ProtectedRoute>
-                        <Search />
-                    </ProtectedRoute>
+                    <ProtectedRoute><Search /></ProtectedRoute>
+                } />
+                <Route path="/notifications" element={
+                    <ProtectedRoute><Notifications /></ProtectedRoute>
+                } />
+                <Route path="/profile" element={
+                    <ProtectedRoute><Profile /></ProtectedRoute>
                 } />
 
-                {/* Admin Only Route ✅ */}
+                {/* Admin Only Route */}
                 <Route path="/admin" element={
                     <ProtectedRoute>
                         <AdminRoute>

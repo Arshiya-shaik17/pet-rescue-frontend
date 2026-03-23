@@ -1,15 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { getPublicPets } from '../services/api';
+import { getPublicPets, getMe } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 function Home() {
     const navigate = useNavigate();
     const [pets, setPets] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [userName, setUserName] = useState('');
 
     useEffect(() => {
         fetchPets();
+        fetchUserName();
     }, []);
+
+    const fetchUserName = async () => {
+        try {
+            const response = await getMe();
+            setUserName(response.data.first_name);
+        } catch (err) {
+            console.error('Error fetching user:', err);
+        }
+    };
 
     const fetchPets = async () => {
         try {
@@ -38,12 +49,15 @@ function Home() {
                     <span style={styles.navLink} onClick={() => navigate('/search')}>Search</span>
                     <span style={styles.navLink} onClick={() => navigate('/submit-request')}>Report Pet</span>
                     <span style={styles.navLink} onClick={() => navigate('/my-requests')}>My Requests</span>
+                    <span style={styles.navLink} onClick={() => navigate('/notifications')}>🔔 Notifications</span>
+                    <span style={styles.navLink} onClick={() => navigate('/profile')}>👤 Profile</span>
                     <span style={styles.navLinkRed} onClick={handleLogout}>Logout</span>
                 </div>
             </nav>
 
             {/* Hero Section */}
             <div style={styles.hero}>
+                <p style={styles.welcome}>👋 Welcome, {userName}!</p>
                 <h2 style={styles.heroTitle}>Help Reunite Lost Pets 🐶🐱</h2>
                 <p style={styles.heroText}>
                     Report a lost or found pet and help them get back home!
@@ -68,7 +82,6 @@ function Home() {
                     <div style={styles.grid}>
                         {pets.map((pet) => (
                             <div key={pet.id} style={styles.card}>
-                                {/* Pet Photo */}
                                 {pet.photo ? (
                                     <img
                                         src={`http://127.0.0.1:8000${pet.photo}`}
@@ -78,7 +91,6 @@ function Home() {
                                 ) : (
                                     <div style={styles.noPhoto}>🐾 No Photo</div>
                                 )}
-
                                 <div style={styles.cardBody}>
                                     <div style={styles.cardHeader}>
                                         <h3 style={styles.petType}>{pet.pet_type}</h3>
@@ -141,6 +153,12 @@ const styles = {
         backgroundColor: '#388e3c',
         padding: '60px 32px',
         textAlign: 'center',
+    },
+    welcome: {
+        color: '#c8e6c9',
+        fontSize: '22px',
+        marginBottom: '8px',
+        fontWeight: 'bold',
     },
     heroTitle: {
         color: 'white',

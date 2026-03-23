@@ -73,6 +73,7 @@ function SubmitRequest() {
                     <span style={styles.navLink} onClick={() => navigate('/search')}>Search</span>
                     <span style={styles.navLink} onClick={() => navigate('/submit-request')}>Report Pet</span>
                     <span style={styles.navLink} onClick={() => navigate('/my-requests')}>My Requests</span>
+                    <span style={styles.navLink} onClick={() => navigate('/notifications')}>🔔 Notifications</span>
                 </div>
             </nav>
 
